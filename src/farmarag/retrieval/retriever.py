@@ -11,7 +11,13 @@ from farmarag.models import RetrievalResult, RetrievedChunk
 from farmarag.retrieval.embeddings import Embedder
 from farmarag.retrieval.fusion import reciprocal_rank_fusion
 from farmarag.retrieval.index import Index
-from farmarag.retrieval.query import DrugResolver, expand_query, predict_sections, section_matches
+from farmarag.retrieval.query import (
+    DrugResolver,
+    drug_classes,
+    expand_query,
+    predict_sections,
+    section_matches,
+)
 from farmarag.retrieval.rerank import Reranker, sigmoid
 from farmarag.text import normalize, tokenize
 
@@ -21,9 +27,9 @@ class RetrievalConfig:
     mode: Literal["bm25", "dense", "hybrid"] = "hybrid"
     drug_filter: bool = True
     section_prior: bool = True
-    lay_expansion: bool = True
+    query_expansion: bool = True
     rerank: bool = True
-    candidates: int = 20
+    candidates: int = 10
     rrf_k: int = 60
     section_boost: float = 0.5
 
@@ -37,11 +43,17 @@ def lexical_coverage(query: str, doc_tokens: set[str]) -> float:
     return len(q & doc_tokens) / len(q) if q else 0.0
 
 
-def canonicalize(query: str, mentions) -> str:
-    """Replace brand names / typos by the canonical drug name ("Seguril" -> "furosemida")."""
+def canonicalize(query: str, mentions, *, with_classes: bool = False) -> str:
+    """Replace brand names / typos by the canonical drug name ("Seguril" -> "furosemida").
+
+    With ``with_classes`` the pharmacological classes are added in brackets, because labels
+    describe interactions by class: "metamizol (pirazolonas) ... acenocumarol (anticoagulantes
+    orales)"."""
     text = normalize(query)
     for m in mentions:
-        text = text.replace(m.surface, normalize(m.drug_key))
+        name = normalize(m.drug_key)
+        classes = drug_classes(m.drug_key) if with_classes else []
+        text = text.replace(m.surface, f"{name} ({', '.join(classes)})" if classes else name)
     return text
 
 
@@ -73,6 +85,14 @@ class Retriever:
         cfg = config or RetrievalConfig()
         mentions = self.resolver.mentions(query)
         drugs = [m.drug_key for m in mentions]
+        # Models never saw brand names or typos: "Nolotil" -> "metamizol" for every retriever.
+        interaction = len(drugs) >= 2
+        # (part of the "drug resolver" component, so the ablation baselines see the raw text)
+        canonical = (
+            canonicalize(query, mentions, with_classes=interaction and cfg.query_expansion)
+            if mentions and cfg.drug_filter
+            else query
+        )
         sections = predict_sections(query)
         if len(drugs) >= 2 and "4.5" not in sections:
             sections.append("4.5")  # two drugs in one question = an interaction question
@@ -82,7 +102,7 @@ class Retriever:
         rankings: list[list[int]] = []
         raw: dict[str, np.ndarray] = {}
         if cfg.mode in ("bm25", "hybrid"):
-            lexical_query = expand_query(query) if cfg.lay_expansion else query
+            lexical_query = expand_query(canonical) if cfg.query_expansion else canonical
             raw["bm25"] = self.index.bm25_scores(lexical_query)
             rankings.append(self._ranking(raw["bm25"], mask, depth))
         if cfg.mode in ("dense", "hybrid"):
@@ -90,7 +110,7 @@ class Retriever:
                 if cfg.mode == "dense":
                     raise RuntimeError("Dense retrieval requested but no embedder/embeddings")
             else:
-                raw["dense"] = self.index.dense_scores(self.embedder.embed_query(query))
+                raw["dense"] = self.index.dense_scores(self.embedder.embed_query(canonical))
                 rankings.append(self._ranking(raw["dense"], mask, depth))
 
         fused = reciprocal_rank_fusion(rankings, k=cfg.rrf_k)
@@ -106,7 +126,7 @@ class Retriever:
 
         if cfg.rerank and self.reranker and pool:
             texts = [self.index.chunks[i].embed_text for i in pool]
-            p = sigmoid(self.reranker.score(query, texts))
+            p = sigmoid(self.reranker.score(canonical, texts))
             for i, prob in zip(pool, p, strict=True):
                 probs[i] = float(prob)
                 boost = (
@@ -133,14 +153,16 @@ class Retriever:
         elif probs:
             confidence = probs[pool[0]]
         else:
-            confidence = lexical_coverage(
-                canonicalize(query, mentions), self.index.token_set(pool[0])
-            )
+            confidence = lexical_coverage(canonical, self.index.token_set(pool[0]))
 
         return RetrievalResult(
             query=query,
             results=results,
             detected_drugs=drugs,
+            drug_aliases={
+                m.surface: m.drug_key for m in mentions if m.surface != normalize(m.drug_key)
+            },
             predicted_sections=sections,
             confidence=round(float(confidence), 4),
+            confidence_source="reranker" if probs else "lexical",
         )

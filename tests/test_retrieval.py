@@ -147,6 +147,7 @@ def test_reranker_reorders_and_sets_confidence(index, embedder):
     res = retriever.retrieve("ficticiol", top_k=3, config=RetrievalConfig(section_prior=False))
     assert res.results[0].chunk.section == "6.4"
     assert res.confidence > 0.99
+    assert res.confidence_source == "reranker"
     assert "rerank" in res.results[0].scores
 
 
@@ -171,3 +172,36 @@ def test_two_drugs_imply_interaction_section(index, embedder):
     assert set(res.detected_drugs) == {"ficticiol", "inventamida"}
     assert "4.5" in res.predicted_sections
     assert res.results[0].chunk.section == "4.5"
+
+
+class _RecordingReranker:
+    name = "recording"
+
+    def __init__(self):
+        self.queries = []
+
+    def score(self, query, texts):
+        self.queries.append(query)
+        return np.zeros(len(texts))
+
+
+def test_models_see_canonical_drug_names(chunks, embedder):
+    from farmarag.retrieval.query import DrugResolver
+
+    index = Index.build(chunks, embedder)
+    resolver = DrugResolver(index.drug_keys, aliases={"testolin": "ficticiol"})
+    reranker = _RecordingReranker()
+    Retriever(index, embedder, reranker, resolver).retrieve("¿Puedo tomar Testolin?")
+    assert "ficticiol" in reranker.queries[0] and "testolin" not in reranker.queries[0]
+
+
+def test_interaction_queries_carry_drug_classes():
+    from farmarag.retrieval.query import DrugResolver, drug_classes
+    from farmarag.retrieval.retriever import canonicalize
+
+    assert "anticoagulantes orales" in drug_classes("acenocumarol")
+    assert drug_classes("no-existe") == []
+    resolver = DrugResolver(["metamizol", "acenocumarol"])
+    q = "¿Puedo tomar Nolotil si tomo Sintrom?"
+    text = canonicalize(q, resolver.mentions(q), with_classes=True)
+    assert "metamizol (pirazolonas" in text and "acenocumarol (anticoagulantes orales" in text

@@ -317,6 +317,20 @@ def section_matches(section: str, targets: Iterable[str]) -> bool:
     return any(section == t or section.startswith(f"{t}.") for t in targets)
 
 
+# ----------------------------------------------------------------------------- drug classes
+
+
+@lru_cache(maxsize=1)
+def _drug_classes() -> dict[str, list[str]]:
+    raw = resources.files("farmarag.data").joinpath("drug_classes.json").read_text("utf-8")
+    return {normalize(k): v for k, v in json.loads(raw)["classes"].items()}
+
+
+def drug_classes(drug_key: str) -> list[str]:
+    """Pharmacological classes of a drug, as labels name them ("anticoagulantes orales")."""
+    return _drug_classes().get(normalize(drug_key), [])
+
+
 # ----------------------------------------------------------------------------- lay language
 
 
