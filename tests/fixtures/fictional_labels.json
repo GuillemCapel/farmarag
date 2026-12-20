@@ -1,0 +1,37 @@
+{
+  "_comment": "FICTIONAL drugs written for unit tests. Same JSON shape as CIMA docSegmentado/contenido. Not real medical information.",
+  "products": [
+    {
+      "nregistro": "99001",
+      "nombre": "FICTICIOL TESTLAB 500 mg COMPRIMIDOS",
+      "drug_key": "ficticiol",
+      "principiosActivos": [{"nombre": "FICTICIOL"}],
+      "sections": [
+        {"seccion": "1", "titulo": "NOMBRE DEL MEDICAMENTO", "orden": 1, "contenido": "<p>Ficticiol Testlab 500 mg comprimidos</p>"},
+        {"seccion": "4", "titulo": "DATOS CLÍNICOS", "orden": 4, "contenido": ""},
+        {"seccion": "4.1", "titulo": "Indicaciones terapéuticas", "orden": 5, "contenido": "<h3>4.1 Indicaciones terapéuticas</h3><p>Tratamiento sintomático del dolor de intensidad leve o moderada y de la fiebre en adultos.</p>"},
+        {"seccion": "4.2", "titulo": "Posología y forma de administración", "orden": 6, "contenido": "<p><b>Adultos:</b> 1 comprimido de 500 mg cada 8 horas.</p><p>La dosis máxima diaria es de 1.500 mg. No se debe superar esta dosis.</p><p><b>Población pediátrica:</b> no se ha establecido la seguridad en niños menores de 12 años.</p><p>Los comprimidos se deben tragar enteros con un vaso de agua, preferiblemente con alimentos.</p>"},
+        {"seccion": "4.3", "titulo": "Contraindicaciones", "orden": 7, "contenido": "<ul><li>Hipersensibilidad al principio activo o a alguno de los excipientes.</li><li>Insuficiencia hepática grave.</li><li>Tercer trimestre del embarazo.</li></ul>"},
+        {"seccion": "4.5", "titulo": "Interacción con otros medicamentos y otras formas de interacción", "orden": 9, "contenido": "<p>El uso concomitante con anticoagulantes orales como inventamida puede aumentar el riesgo de hemorragia. Se recomienda vigilar el INR al inicio del tratamiento.</p>"},
+        {"seccion": "4.6", "titulo": "Fertilidad, embarazo y lactancia", "orden": 10, "contenido": "<p><b>Embarazo:</b> no se debe utilizar durante el tercer trimestre del embarazo.</p><p><b>Lactancia:</b> ficticiol se excreta en la leche materna en pequeñas cantidades; puede utilizarse durante la lactancia en tratamientos cortos.</p>"},
+        {"seccion": "4.7", "titulo": "Efectos sobre la capacidad para conducir y utilizar máquinas", "orden": 11, "contenido": "<p>Ficticiol puede producir somnolencia leve. Los pacientes que la experimenten no deben conducir.</p>"},
+        {"seccion": "4.8", "titulo": "Reacciones adversas", "orden": 12, "contenido": "<p>Las reacciones adversas se clasifican por frecuencia.</p><table><tr><th>Frecuencia</th><th>Reacción</th></tr><tr><td>Frecuentes</td><td>Náuseas, dolor abdominal</td></tr><tr><td>Raras</td><td>Erupción cutánea</td></tr></table>"},
+        {"seccion": "4.9", "titulo": "Sobredosis", "orden": 13, "contenido": "<p>Los síntomas de sobredosis incluyen vómitos y mareo. El tratamiento es sintomático y puede administrarse carbón activado en la primera hora.</p>"},
+        {"seccion": "6.1", "titulo": "Lista de excipientes", "orden": 20, "contenido": "<p>Celulosa microcristalina, lactosa monohidrato, estearato de magnesio.</p>"},
+        {"seccion": "6.4", "titulo": "Precauciones especiales de conservación", "orden": 23, "contenido": "<p>No conservar a temperatura superior a 25 ºC.</p>"}
+      ]
+    },
+    {
+      "nregistro": "99002",
+      "nombre": "INVENTAMIDA DEMO 40 mg COMPRIMIDOS",
+      "drug_key": "inventamida",
+      "principiosActivos": [{"nombre": "INVENTAMIDA"}],
+      "sections": [
+        {"seccion": "4.1", "titulo": "Indicaciones terapéuticas", "orden": 5, "contenido": "<p>Prevención de eventos tromboembólicos en adultos con fibrilación auricular.</p>"},
+        {"seccion": "4.2", "titulo": "Posología y forma de administración", "orden": 6, "contenido": "<p>La dosis recomendada es 40 mg una vez al día. En insuficiencia renal moderada se reduce a 20 mg al día.</p>"},
+        {"seccion": "4.3", "titulo": "Contraindicaciones", "orden": 7, "contenido": "<p>Hemorragia activa clínicamente significativa. Embarazo.</p>"},
+        {"seccion": "4.8", "titulo": "Reacciones adversas", "orden": 12, "contenido": "<p>La reacción adversa más frecuente es la hemorragia, incluida la epistaxis.</p>"}
+      ]
+    }
+  ]
+}
