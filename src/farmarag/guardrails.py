@@ -37,6 +37,8 @@ def pre_generation_check(
     resolver: DrugResolver,
     *,
     min_confidence: float,
+    min_rerank_confidence: float | None = None,
+    no_drug_min_confidence: float = 0.5,
 ) -> PreCheck:
     warnings = [EMERGENCY_WARNING] if is_possible_emergency(question) else []
 
@@ -54,7 +56,12 @@ def pre_generation_check(
         return PreCheck(True, "out_of_scope", MSG_OUT_OF_SCOPE, warnings)
 
     # Without a recognised drug we need much stronger evidence that the question is in scope.
-    threshold = min_confidence if retrieval.detected_drugs else max(0.5, 2 * min_confidence)
+    if not retrieval.detected_drugs:
+        threshold = no_drug_min_confidence
+    elif retrieval.confidence_source == "reranker" and min_rerank_confidence is not None:
+        threshold = min_rerank_confidence
+    else:
+        threshold = min_confidence
     if retrieval.confidence < threshold:
         reason = "low_confidence" if retrieval.detected_drugs else "out_of_scope"
         message = MSG_NOT_FOUND if retrieval.detected_drugs else MSG_OUT_OF_SCOPE

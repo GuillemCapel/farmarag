@@ -40,8 +40,11 @@ class RetrievalResult(BaseModel):
     query: str
     results: list[RetrievedChunk]
     detected_drugs: list[str] = Field(default_factory=list)
+    # How each drug was written when it differs from the active ingredient ("orfidal" -> lorazepam)
+    drug_aliases: dict[str, str] = Field(default_factory=dict)
     predicted_sections: list[str] = Field(default_factory=list)
     confidence: float = 0.0
+    confidence_source: str = "lexical"  # "reranker" (probability) or "lexical" (coverage)
 
 
 class Citation(BaseModel):

@@ -37,16 +37,20 @@ class Settings(BaseSettings):
     reranker: str = "fastembed:BAAI/bge-reranker-v2-m3-int8"
     retrieval_mode: Literal["bm25", "dense", "hybrid"] = "hybrid"
     top_k: int = 5
-    candidates: int = 20
+    candidates: int = 10  # reranker pool; calibrated on the dev set (eval/calibrate.py)
     rrf_k: int = 60
     drug_filter: bool = True
     section_prior: bool = True
-    lay_expansion: bool = True
+    query_expansion: bool = True  # lay→clinical terms + drug classes in interaction questions
     section_boost: float = 0.5
 
-    # --- Abstention -------------------------------------------------------------------------
-    # Minimum retrieval confidence (0-1) required to attempt an answer.
+    # --- Abstention (thresholds calibrated on the dev set only) ------------------------------
+    # With a reranker, confidence is the top passage's relevance probability.
+    min_rerank_confidence: float = 0.005
+    # Without a reranker, confidence is the lexical coverage of the question by the top passage.
     min_confidence: float = 0.2
+    # Questions that name no known drug need much stronger evidence to be in scope.
+    no_drug_min_confidence: float = 0.5
 
     # --- Generation -------------------------------------------------------------------------
     llm_provider: Literal["ollama", "openai", "extractive"] = "ollama"
