@@ -46,7 +46,7 @@ dev = [
 farmarag = "farmarag.cli:app"
 
 [project.urls]
-Source = "https://github.com/OWNER/farmarag"
+Source = "https://github.com/GuillemCapel/farmarag"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/farmarag"]

@@ -6,7 +6,7 @@
 
 Hybrid retrieval · local LLMs · citation verification · safety guardrails · reproducible evaluation
 
-[![CI](https://github.com/TopG-6/farmarag/actions/workflows/ci.yml/badge.svg)](https://github.com/TopG-6/farmarag/actions/workflows/ci.yml)
+[![CI](https://github.com/GuillemCapel/farmarag/actions/workflows/ci.yml/badge.svg)](https://github.com/GuillemCapel/farmarag/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
 ![Cost](https://img.shields.io/badge/runs-100%25%20local%20·%200%20€-0e6b55)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
@@ -122,7 +122,7 @@ reranking ≈ 2.4 s, answer generation ≈ 25–50 s. Both are much faster on a 
 ## Quickstart
 
 ```bash
-git clone https://github.com/TopG-6/farmarag && cd farmarag
+git clone https://github.com/GuillemCapel/farmarag && cd farmarag
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[models]"
 
