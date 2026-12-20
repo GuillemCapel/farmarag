@@ -28,3 +28,4 @@ models/
 
 # Evaluation answers quote label text (not redistributed)
 eval/results/**/answers.jsonl
+*.gguf
