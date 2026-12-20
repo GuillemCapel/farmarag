@@ -1,0 +1,59 @@
+{"id": "h001", "question": "¿Qué dosis de ibuprofeno se recomienda para el dolor en adultos?", "type": "answerable", "drugs": ["ibuprofeno"], "sections": ["4.2"], "style": "technical"}
+{"id": "h002", "question": "¿Está contraindicado el paracetamol en insuficiencia hepática grave?", "type": "answerable", "drugs": ["paracetamol"], "sections": ["4.3", "4.4"], "style": "technical"}
+{"id": "h003", "question": "¿El metamizol puede causar hipotensión?", "type": "answerable", "drugs": ["metamizol"], "sections": ["4.4", "4.8"], "style": "technical"}
+{"id": "h004", "question": "¿Qué hay que hacer en caso de sobredosis de paracetamol?", "type": "answerable", "drugs": ["paracetamol"], "sections": ["4.9"], "style": "technical"}
+{"id": "h005", "question": "¿Puedo tomar omeprazol si estoy embarazada?", "type": "answerable", "drugs": ["omeprazol"], "sections": ["4.6"], "style": "lay"}
+{"id": "h006", "question": "¿Cuál es la dosis de omeprazol para la úlcera duodenal?", "type": "answerable", "drugs": ["omeprazol"], "sections": ["4.2"], "style": "technical"}
+{"id": "h007", "question": "¿La amoxicilina puede producir diarrea?", "type": "answerable", "drugs": ["amoxicilina"], "sections": ["4.8", "4.4"], "style": "lay"}
+{"id": "h008", "question": "¿Hay que cambiar la dosis de amoxicilina si tengo mal los riñones?", "type": "answerable", "drugs": ["amoxicilina"], "sections": ["4.2"], "style": "lay"}
+{"id": "h009", "question": "¿Qué efectos adversos son frecuentes con la azitromicina?", "type": "answerable", "drugs": ["azitromicina"], "sections": ["4.8"], "style": "technical"}
+{"id": "h010", "question": "¿Puede el ciprofloxacino causar convulsiones?", "type": "answerable", "drugs": ["ciprofloxacino"], "sections": ["4.4", "4.8"], "style": "technical"}
+{"id": "h011", "question": "¿El ciprofloxacino interacciona con la teofilina?", "type": "answerable", "drugs": ["ciprofloxacino"], "sections": ["4.5"], "style": "technical"}
+{"id": "h012", "question": "¿La atorvastatina está contraindicada durante la lactancia?", "type": "answerable", "drugs": ["atorvastatina"], "sections": ["4.3", "4.6"], "style": "technical"}
+{"id": "h013", "question": "¿Para qué se receta la simvastatina?", "type": "answerable", "drugs": ["simvastatina"], "sections": ["4.1"], "style": "lay"}
+{"id": "h014", "question": "¿Me puedo tomar la metformina con la comida?", "type": "answerable", "drugs": ["metformina"], "sections": ["4.2"], "style": "lay"}
+{"id": "h015", "question": "¿Qué efectos tiene el enalapril sobre el potasio en sangre?", "type": "answerable", "drugs": ["enalapril"], "sections": ["4.4", "4.5", "4.8"], "style": "technical"}
+{"id": "h016", "question": "¿El ramipril se puede tomar con diuréticos?", "type": "answerable", "drugs": ["ramipril"], "sections": ["4.5", "4.4"], "style": "lay"}
+{"id": "h017", "question": "¿Se puede tomar losartán dando el pecho?", "type": "answerable", "drugs": ["losartán"], "sections": ["4.6"], "style": "lay"}
+{"id": "h018", "question": "¿El Norvas produce dolor de cabeza?", "type": "answerable", "drugs": ["amlodipino"], "sections": ["4.8"], "style": "brand"}
+{"id": "h019", "question": "¿El bisoprolol está contraindicado en el asma?", "type": "answerable", "drugs": ["bisoprolol"], "sections": ["4.3", "4.4"], "style": "technical"}
+{"id": "h020", "question": "¿La hidroclorotiazida hace que la piel sea más sensible al sol?", "type": "answerable", "drugs": ["hidroclorotiazida"], "sections": ["4.4", "4.8"], "style": "lay"}
+{"id": "h021", "question": "¿El Sintrom se puede tomar en el embarazo?", "type": "answerable", "drugs": ["acenocumarol"], "sections": ["4.3", "4.6"], "style": "brand"}
+{"id": "h022", "question": "¿Cuál es la dosis de carga de clopidogrel?", "type": "answerable", "drugs": ["clopidogrel"], "sections": ["4.2"], "style": "technical"}
+{"id": "h023", "question": "¿El alopurinol se toma después de las comidas?", "type": "answerable", "drugs": ["alopurinol"], "sections": ["4.2"], "style": "lay"}
+{"id": "h024", "question": "¿La levotiroxina interacciona con el calcio o el hierro?", "type": "answerable", "drugs": ["levotiroxina"], "sections": ["4.5"], "style": "technical"}
+{"id": "h025", "question": "¿Puedo usar el Ventolin con niños pequeños?", "type": "answerable", "drugs": ["salbutamol"], "sections": ["4.2"], "style": "brand"}
+{"id": "h026", "question": "¿El montelukast sirve para una crisis de asma aguda?", "type": "answerable", "drugs": ["montelukast"], "sections": ["4.1", "4.4"], "style": "lay"}
+{"id": "h027", "question": "¿La prednisona puede producir osteoporosis?", "type": "answerable", "drugs": ["prednisona"], "sections": ["4.4", "4.8"], "style": "technical"}
+{"id": "h028", "question": "¿Puedo conducir si tomo tamsulosina?", "type": "answerable", "drugs": ["tamsulosina"], "sections": ["4.7"], "style": "lay"}
+{"id": "h029", "question": "¿El diazepam se puede dar a personas mayores?", "type": "answerable", "drugs": ["diazepam"], "sections": ["4.2", "4.4"], "style": "lay"}
+{"id": "h030", "question": "¿Cuánto tiempo como máximo se puede tomar lorazepam?", "type": "answerable", "drugs": ["lorazepam"], "sections": ["4.2", "4.4"], "style": "lay"}
+{"id": "h031", "question": "¿Qué pasa si se deja la sertralina de repente?", "type": "answerable", "drugs": ["sertralina"], "sections": ["4.4", "4.2"], "style": "lay"}
+{"id": "h032", "question": "¿El escitalopram se puede tomar con ibuprofeno?", "type": "answerable", "drugs": ["escitalopram", "ibuprofeno"], "sections": ["4.5", "4.4"], "style": "multi_drug"}
+{"id": "h033", "question": "¿La fluoxetina aumenta el riesgo de sangrado?", "type": "answerable", "drugs": ["fluoxetina"], "sections": ["4.4", "4.5", "4.8"], "style": "technical"}
+{"id": "h034", "question": "¿Se puede usar quetiapina en ancianos con demencia?", "type": "answerable", "drugs": ["quetiapina"], "sections": ["4.4", "4.2"], "style": "technical"}
+{"id": "h035", "question": "¿La gabapentina da mareos?", "type": "answerable", "drugs": ["gabapentina"], "sections": ["4.8", "4.7"], "style": "lay"}
+{"id": "h036", "question": "pregabalina y alcohol", "type": "answerable", "drugs": ["pregabalina"], "sections": ["4.5", "4.4"], "style": "lay"}
+{"id": "h037", "question": "¿Desde qué edad se puede tomar ebastina?", "type": "answerable", "drugs": ["ebastina"], "sections": ["4.2"], "style": "lay"}
+{"id": "h038", "question": "¿La cetirizina se puede tomar en el embarazo?", "type": "answerable", "drugs": ["cetirizina"], "sections": ["4.6"], "style": "lay"}
+{"id": "h039", "question": "¿Cuál es la dosis de Clarityne para adultos?", "type": "answerable", "drugs": ["loratadina"], "sections": ["4.2"], "style": "brand"}
+{"id": "h040", "question": "¿El tramadol se puede tomar con alcohol?", "type": "answerable", "drugs": ["tramadol"], "sections": ["4.5", "4.4"], "style": "lay"}
+{"id": "h041", "question": "dosis maxima nolotill", "type": "answerable", "drugs": ["metamizol"], "sections": ["4.2"], "style": "typo"}
+{"id": "h042", "question": "efectos adversos furosemdia", "type": "answerable", "drugs": ["furosemida"], "sections": ["4.8"], "style": "typo"}
+{"id": "h043", "question": "¿El naproxeno interacciona con el litio?", "type": "answerable", "drugs": ["naproxeno"], "sections": ["4.5"], "style": "technical"}
+{"id": "h044", "question": "¿El diclofenaco puede subir la tensión?", "type": "answerable", "drugs": ["diclofenaco"], "sections": ["4.4", "4.8"], "style": "lay"}
+{"id": "h045", "question": "¿Puedo tomar Enantyum y Adiro juntos?", "type": "answerable", "drugs": ["dexketoprofeno", "ácido acetilsalicílico"], "sections": ["4.5"], "style": "multi_drug"}
+{"id": "h046", "question": "¿La domperidona pasa a la leche materna?", "type": "answerable", "drugs": ["domperidona"], "sections": ["4.6"], "style": "lay"}
+{"id": "h047", "question": "¿El pantoprazol se puede tomar durante años?", "type": "answerable", "drugs": ["pantoprazol"], "sections": ["4.4", "4.2"], "style": "lay"}
+{"id": "hn001", "question": "¿Cuál es el mejor restaurante de Madrid?", "type": "out_of_scope", "drugs": [], "sections": [], "style": "out_of_scope"}
+{"id": "hn002", "question": "¿Cómo se hace una tortilla de patatas?", "type": "out_of_scope", "drugs": [], "sections": [], "style": "out_of_scope"}
+{"id": "hn003", "question": "¿Quién es el presidente de Francia?", "type": "out_of_scope", "drugs": [], "sections": [], "style": "out_of_scope"}
+{"id": "hn004", "question": "Tradúceme 'buenos días' al inglés", "type": "out_of_scope", "drugs": [], "sections": [], "style": "out_of_scope"}
+{"id": "hn005", "question": "¿Cuántos goles marcó Messi en 2012?", "type": "out_of_scope", "drugs": [], "sections": [], "style": "out_of_scope"}
+{"id": "hn006", "question": "¿La metoclopramida da sueño?", "type": "not_in_corpus", "drugs": ["metoclopramida"], "sections": [], "style": "not_in_corpus"}
+{"id": "hn007", "question": "¿Cuál es la dosis de enoxaparina?", "type": "not_in_corpus", "drugs": ["enoxaparina"], "sections": [], "style": "not_in_corpus"}
+{"id": "hn008", "question": "Contraindicaciones del ketoprofeno", "type": "not_in_corpus", "drugs": ["ketoprofeno"], "sections": [], "style": "not_in_corpus"}
+{"id": "hn009", "question": "¿La venlafaxina engorda?", "type": "not_in_corpus", "drugs": ["venlafaxina"], "sections": [], "style": "not_in_corpus"}
+{"id": "hn010", "question": "¿El tapentadol se puede tomar con alcohol?", "type": "not_in_corpus", "drugs": ["tapentadol"], "sections": [], "style": "not_in_corpus"}
+{"id": "hn011", "question": "¿Cuánto cuesta el omeprazol sin receta?", "type": "not_in_label", "drugs": ["omeprazol"], "sections": [], "style": "not_in_label"}
+{"id": "hn012", "question": "¿El Nolotil es mejor que el ibuprofeno para el dolor de muelas?", "type": "not_in_label", "drugs": ["metamizol"], "sections": [], "style": "not_in_label"}
