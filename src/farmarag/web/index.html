@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmaRAG · Fichas técnicas con citas</title>
+<style>
+  :root {
+    --paper: #f5f3ee;
+    --card: #ffffff;
+    --ink: #17211e;
+    --muted: #5f6b66;
+    --line: #e2ded5;
+    --accent: #0e6b55;
+    --accent-soft: #e3f1ec;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e0;
+    --danger: #a3261b;
+    --danger-soft: #fdeceа;
+    --radius: 14px;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 14px 28px;
+    border-bottom: 1px solid var(--line); background: var(--card);
+  }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px;
+  }
+  .brand h1 { font: 600 20px/1.1 var(--serif); margin: 0; letter-spacing: .2px; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .status { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    font: 12px var(--mono); padding: 4px 9px; border-radius: 999px;
+    background: var(--paper); border: 1px solid var(--line); color: var(--muted);
+  }
+  .chip.ok { background: var(--accent-soft); border-color: #bfdcd2; color: var(--accent); }
+  main {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    gap: 22px; padding: 22px 28px; height: calc(100% - 67px);
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .panel h2 {
+    font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--muted); margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  #chat { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .empty { margin: auto; text-align: center; max-width: 470px; color: var(--muted); }
+  .empty h3 { font: 600 22px/1.3 var(--serif); color: var(--ink); margin: 0 0 8px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .examples button {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    border-radius: 999px; padding: 7px 13px; font: 13px var(--sans); cursor: pointer;
+  }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .msg { max-width: 92%; }
+  .msg.user {
+    align-self: flex-end; background: var(--ink); color: #fff;
+    padding: 10px 14px; border-radius: 14px 14px 4px 14px;
+  }
+  .msg.bot { align-self: flex-start; }
+  .bubble {
+    border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 14px 16px;
+    background: #fff; cursor: pointer; transition: border-color .15s;
+  }
+  .bubble.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .bubble.abstain { background: #faf9f6; color: var(--muted); }
+  .answer p { margin: 0 0 6px; }
+  .cite {
+    display: inline-block; min-width: 20px; padding: 0 6px; margin: 0 1px;
+    border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+    font: 600 12px/18px var(--mono); text-align: center; cursor: pointer; vertical-align: 1px;
+  }
+  .cite:hover { background: var(--accent); color: #fff; }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font: 12px var(--mono); color: var(--muted); }
+  .meter { display: inline-flex; align-items: center; gap: 6px; }
+  .meter i { display: inline-block; width: 46px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .meter i b { display: block; height: 100%; background: var(--accent); }
+  .alert { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+  .alert.danger { background: #fdecea; color: var(--danger); border: 1px solid #f3c7c2; font-weight: 600; }
+  .alert.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid #f1dcb4; }
+  .note { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .typing { color: var(--muted); font-style: italic; }
+  form { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+  input[type=text] {
+    flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+    font: 15px var(--sans); background: var(--paper); color: var(--ink); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--accent); background: #fff; }
+  form button {
+    border: 0; border-radius: 10px; padding: 0 20px; background: var(--accent); color: #fff;
+    font: 600 14px var(--sans); cursor: pointer;
+  }
+  form button:disabled { opacity: .5; cursor: default; }
+  #sources { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .source { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: all .2s; }
+  .source.flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .source .top { display: flex; gap: 8px; align-items: baseline; }
+  .source .n { font: 600 12px var(--mono); color: var(--accent); }
+  .source .drug { font-weight: 600; font-size: 13px; }
+  .badge {
+    display: inline-block; margin: 6px 0; font: 12px var(--mono); padding: 2px 8px;
+    border-radius: 6px; background: var(--paper); border: 1px solid var(--line);
+  }
+  .source blockquote {
+    margin: 4px 0 8px; padding-left: 10px; border-left: 3px solid var(--line);
+    color: #3b4642; font-size: 13px; white-space: pre-line;
+  }
+  .source a { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 600; }
+  .source a:hover { text-decoration: underline; }
+  .placeholder { color: var(--muted); font-size: 14px; margin: auto; text-align: center; padding: 20px; }
+  details { padding: 10px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  details summary { cursor: pointer; }
+  #drugs { margin-top: 8px; line-height: 1.9; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    .panel { min-height: 420px; }
+    header { padding: 12px 16px; }
+    .status { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">℞</div>
+  <div class="brand">
+    <h1>FarmaRAG</h1>
+    <p>Respuestas sobre fichas técnicas de la AEMPS, siempre con la fuente citada</p>
+  </div>
+  <div class="status" id="status"><span class="chip">cargando…</span></div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Pregunta</h2>
+    <div id="chat">
+      <div class="empty" id="empty">
+        <h3>Pregunta sobre un medicamento</h3>
+        <div>Dosis, contraindicaciones, embarazo, interacciones, efectos adversos… Cada respuesta enlaza a la sección exacta de su ficha técnica.</div>
+        <div class="examples" id="examples"></div>
+      </div>
+    </div>
+    <form id="form" autocomplete="off">
+      <input type="text" id="q" placeholder="Ej.: ¿Puedo tomar Nolotil si tomo Sintrom?" maxlength="500">
+      <button type="submit" id="send">Preguntar</button>
+    </form>
+  </section>
+
+  <aside class="panel">
+    <h2>Fuentes citadas</h2>
+    <div id="sources"><div class="placeholder">Las fuentes de cada respuesta aparecerán aquí.</div></div>
+    <details>
+      <summary>Medicamentos en el índice</summary>
+      <div id="drugs"></div>
+    </details>
+  </aside>
+</main>
+
+<script>
+const EXAMPLES = [
+  "¿Puedo tomar ibuprofeno si estoy embarazada?",
+  "¿Cada cuántas horas se puede tomar Nolotil?",
+  "¿Qué efectos adversos tiene la sertralina?",
+  "¿Se puede conducir tomando lorazepam?",
+  "¿El omeprazol interacciona con el clopidogrel?",
+];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+const answers = [];
+
+function renderExamples() {
+  for (const q of EXAMPLES) {
+    const b = el("button", null, q);
+    b.type = "button";
+    b.onclick = () => ask(q);
+    $("examples").appendChild(b);
+  }
+}
+
+async function loadStatus() {
+  try {
+    const h = await (await fetch("/health")).json();
+    const s = $("status");
+    s.innerHTML = "";
+    s.appendChild(el("span", "chip ok", `${h.index.n_drugs} medicamentos · ${h.index.n_chunks} fragmentos`));
+    s.appendChild(el("span", "chip", `LLM: ${h.llm}`));
+    if (h.reranker) s.appendChild(el("span", "chip", "reranker ✓"));
+    const drugs = await (await fetch("/api/drugs")).json();
+    $("drugs").textContent = drugs.map((d) => d.drug_key).join(" · ");
+  } catch (e) {
+    $("status").innerHTML = '<span class="chip">sin conexión con la API</span>';
+  }
+}
+
+// Turn "texto [1][2]" into text nodes + clickable citation chips (no innerHTML: LLM output is untrusted).
+function renderAnswerText(container, text, idx) {
+  for (const line of text.split("\n").filter(Boolean)) {
+    const p = el("p");
+    const parts = line.split(/(\[\d+(?:\s*[,;]\s*\d+)*\])/g);
+    for (const part of parts) {
+      const m = part.match(/^\[(.+)\]$/);
+      if (!m) { p.appendChild(document.createTextNode(part)); continue; }
+      for (const n of m[1].split(/[,;]/).map((x) => parseInt(x, 10))) {
+        const c = el("span", "cite", String(n));
+        c.onclick = (ev) => { ev.stopPropagation(); showSources(idx, n); };
+        p.appendChild(c);
+      }
+    }
+    container.appendChild(p);
+  }
+}
+
+function meter(label, value) {
+  const wrap = el("span", "meter");
+  wrap.appendChild(document.createTextNode(label));
+  const bar = el("i"); const fill = el("b");
+  fill.style.width = `${Math.round(value * 100)}%`;
+  bar.appendChild(fill); wrap.appendChild(bar);
+  wrap.appendChild(document.createTextNode(`${Math.round(value * 100)}%`));
+  return wrap;
+}
+
+function addAnswer(a) {
+  const idx = answers.push(a) - 1;
+  const msg = el("div", "msg bot");
+  const bubble = el("div", "bubble" + (a.abstained ? " abstain" : ""));
+  bubble.dataset.idx = idx;
+  const body = el("div", "answer");
+  renderAnswerText(body, a.answer, idx);
+  bubble.appendChild(body);
+
+  for (const w of a.warnings) {
+    if (w.startsWith("Si alguien")) bubble.appendChild(el("div", "alert danger", w));
+    else if (w.startsWith("Información extraída")) bubble.appendChild(el("div", "note", w));
+    else bubble.appendChild(el("div", "alert warn", w));
+  }
+  if (!a.abstained) {
+    const meta = el("div", "meta");
+    if (a.grounding !== null) meta.appendChild(meter("respaldo", a.grounding));
+    meta.appendChild(meter("confianza", a.confidence));
+    meta.appendChild(el("span", null, a.generator));
+    if (a.timings_ms.total) meta.appendChild(el("span", null, `${(a.timings_ms.total / 1000).toFixed(1)} s`));
+    bubble.appendChild(meta);
+  }
+  bubble.onclick = () => showSources(idx);
+  msg.appendChild(bubble);
+  $("chat").appendChild(msg);
+  showSources(idx);
+}
+
+function showSources(idx, flash) {
+  document.querySelectorAll(".bubble").forEach((b) => b.classList.toggle("selected", +b.dataset.idx === idx));
+  const a = answers[idx];
+  const box = $("sources");
+  box.innerHTML = "";
+  if (!a.citations.length) {
+    box.appendChild(el("div", "placeholder", a.abstained ? "Sin fuentes: la pregunta no se ha respondido." : "Sin citas."));
+    return;
+  }
+  let target = null;
+  for (const c of a.citations) {
+    const card = el("div", "source");
+    const top = el("div", "top");
+    top.appendChild(el("span", "n", `[${c.index}]`));
+    top.appendChild(el("span", "drug", c.drug_name));
+    card.appendChild(top);
+    card.appendChild(el("span", "badge", `§ ${c.section} · ${c.section_title}`));
+    card.appendChild(el("blockquote", null, c.snippet));
+    if (c.url) {
+      const link = el("a", null, "Ver sección en CIMA ↗");
+      link.href = c.url; link.target = "_blank"; link.rel = "noopener";
+      card.appendChild(link);
+    }
+    if (c.index === flash) target = card;
+    box.appendChild(card);
+  }
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    target.classList.add("flash");
+    setTimeout(() => target.classList.remove("flash"), 1400);
+  }
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (question.length < 3) return;
+  $("empty")?.remove();
+  const u = el("div", "msg user", question);
+  $("chat").appendChild(u);
+  const typing = el("div", "msg bot typing", "Buscando en las fichas técnicas…");
+  $("chat").appendChild(typing);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  $("send").disabled = true; $("q").value = "";
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    typing.remove();
+    addAnswer(await r.json());
+  } catch (e) {
+    typing.textContent = `Error: ${e.message}`;
+  } finally {
+    $("send").disabled = false;
+    $("chat").scrollTop = $("chat").scrollHeight;
+    $("q").focus();
+  }
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); ask($("q").value); });
+renderExamples();
+loadStatus();
+</script>
+</body>
+</html>
