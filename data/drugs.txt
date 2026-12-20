@@ -1,0 +1,61 @@
+# Active ingredients to ingest (one per line). FarmaRAG picks one marketed product per
+# ingredient whose "ficha técnica" is available by sections in AEMPS CIMA.
+# Selection: widely used medicines in Spanish primary care, across therapeutic groups.
+
+# Analgesics / anti-inflammatories
+paracetamol
+ibuprofeno
+metamizol
+dexketoprofeno
+naproxeno
+diclofenaco
+ácido acetilsalicílico
+tramadol
+
+# Gastrointestinal
+omeprazol
+pantoprazol
+domperidona
+
+# Anti-infectives
+amoxicilina
+azitromicina
+ciprofloxacino
+
+# Cardiovascular / metabolic
+atorvastatina
+simvastatina
+metformina
+enalapril
+ramipril
+losartán
+amlodipino
+bisoprolol
+furosemida
+hidroclorotiazida
+acenocumarol
+clopidogrel
+alopurinol
+
+# Endocrine / respiratory / urology / corticosteroids
+levotiroxina
+salbutamol
+montelukast
+prednisona
+tamsulosina
+
+# Central nervous system
+lorazepam
+alprazolam
+diazepam
+sertralina
+escitalopram
+fluoxetina
+quetiapina
+gabapentina
+pregabalina
+
+# Antihistamines
+cetirizina
+loratadina
+ebastina
