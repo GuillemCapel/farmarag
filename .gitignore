@@ -25,3 +25,6 @@ models/
 .vscode/
 .idea/
 .DS_Store
+
+# Evaluation answers quote label text (not redistributed)
+eval/results/**/answers.jsonl

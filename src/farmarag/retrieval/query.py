@@ -74,7 +74,10 @@ class DrugResolver:
                     continue
                 target = self.vocab.get(gram)
                 score = 100.0
-                if target is None and len(gram) >= self.min_fuzzy_len:
+                # Fuzzy matching only on spans made of content words: "del ketoprofeno" must not
+                # be "corrected" to "dexketoprofeno".
+                has_stopword = any(w in STOPWORDS for w in words[i : i + n])
+                if target is None and not has_stopword and len(gram) >= self.min_fuzzy_len:
                     match = process.extractOne(
                         gram,
                         self.vocab.keys(),

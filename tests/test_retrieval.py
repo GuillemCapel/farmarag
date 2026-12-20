@@ -55,6 +55,7 @@ def test_build_embedder_specs():
         # different molecules that differ only by a prefix must NOT be "typo-corrected"
         ("dosis de esomeprazol", []),
         ("desloratadina y sueño", []),
+        ("contraindicaciones del ketoprofeno", []),  # regression: was matched across "del"
         ("omeprasol y embarazo", ["omeprazol"]),
     ],
 )
@@ -161,3 +162,12 @@ def test_index_save_load_roundtrip(tmp_path, index):
 def test_index_load_missing(tmp_path):
     with pytest.raises(FileNotFoundError):
         Index.load(tmp_path / "nope")
+
+
+def test_two_drugs_imply_interaction_section(index, embedder):
+    res = Retriever(index, embedder).retrieve(
+        "¿Puedo tomar ficticiol si tomo inventamida?", top_k=3
+    )
+    assert set(res.detected_drugs) == {"ficticiol", "inventamida"}
+    assert "4.5" in res.predicted_sections
+    assert res.results[0].chunk.section == "4.5"

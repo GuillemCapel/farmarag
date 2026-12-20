@@ -279,6 +279,14 @@ def run_full_evaluation(
         summary["generation"] = evaluate_generation(rag, subset)
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    if "generation" in summary:
+        # Answers quote label text: keep them in a separate (git-ignored) file for inspection.
+        with (out_dir / "answers.jsonl").open("w", encoding="utf-8") as fh:
+            for row in summary["generation"]["rows"]:
+                fh.write(
+                    json.dumps({"id": row["id"], "answer": row.pop("answer")}, ensure_ascii=False)
+                    + "\n"
+                )
     (out_dir / "results.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )

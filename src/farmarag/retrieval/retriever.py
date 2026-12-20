@@ -74,6 +74,8 @@ class Retriever:
         mentions = self.resolver.mentions(query)
         drugs = [m.drug_key for m in mentions]
         sections = predict_sections(query)
+        if len(drugs) >= 2 and "4.5" not in sections:
+            sections.append("4.5")  # two drugs in one question = an interaction question
         mask = self.index.drug_mask(drugs if cfg.drug_filter else [])
         depth = max(cfg.candidates * 5, 100)
 
