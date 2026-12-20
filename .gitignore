@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local configuration
+.env
+
+# Data generated at runtime (downloaded from CIMA / built locally)
+data/corpus.jsonl
+data/manifest.json
+data/cache/
+data/index*/
+models/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
