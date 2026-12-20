@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from farmarag.models import RetrievedChunk
-from farmarag.text import split_sentences, tokenize
+from farmarag.text import normalize, split_sentences, tokenize
 
 _CITATION_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
@@ -46,12 +46,18 @@ class GroundingReport:
 
 
 def check_grounding(
-    answer: str, passages: list[RetrievedChunk], *, min_support: float = 0.6
+    answer: str,
+    passages: list[RetrievedChunk],
+    *,
+    min_support: float = 0.6,
+    aliases: dict[str, str] | None = None,
 ) -> GroundingReport:
     """Check each sentence against the passages it cites.
 
     A sentence is *supported* when at least ``min_support`` of its content tokens appear in
     one of its cited passages AND every number it states appears in that passage.
+    ``aliases`` maps brand names used in the answer to the active ingredient that the label
+    text uses ("orfidal" -> "lorazepam"), so that a brand name never counts as unsupported.
     """
     cited = parse_citations(answer)
     invalid = [n for n in cited if not 1 <= n <= len(passages)]
@@ -60,7 +66,10 @@ def check_grounding(
     for sentence in split_sentences(answer):
         refs = [n for n in parse_citations(sentence) if 1 <= n <= len(passages)]
         plain = strip_citations(sentence)
-        tokens = set(tokenize(plain))
+        comparable = normalize(plain)
+        for alias, drug in (aliases or {}).items():
+            comparable = comparable.replace(alias, normalize(drug))
+        tokens = set(tokenize(comparable))
         if len(tokens) < 3:  # connectors such as "En resumen:" carry no claim
             continue
         numbers = set(_NUM_RE.findall(plain))

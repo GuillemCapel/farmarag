@@ -14,7 +14,7 @@ from farmarag.guardrails import DISCLAIMER, MSG_NOT_FOUND, pre_generation_check
 from farmarag.models import Answer, Citation, RetrievalResult
 from farmarag.retrieval.embeddings import Embedder, build_embedder
 from farmarag.retrieval.index import Index
-from farmarag.retrieval.query import DrugResolver
+from farmarag.retrieval.query import DrugResolver, drug_classes
 from farmarag.retrieval.rerank import Reranker, build_reranker
 from farmarag.retrieval.retriever import RetrievalConfig, Retriever
 from farmarag.text import normalize, tokenize, truncate
@@ -42,7 +42,7 @@ class FarmaRAG:
             mode=s.retrieval_mode if embedder is not None else "bm25",
             drug_filter=s.drug_filter,
             section_prior=s.section_prior,
-            lay_expansion=s.lay_expansion,
+            query_expansion=s.query_expansion,
             rerank=reranker is not None,
             candidates=s.candidates,
             rrf_k=s.rrf_k,
@@ -69,14 +69,24 @@ class FarmaRAG:
         )
 
     def ask(self, question: str, top_k: int | None = None) -> Answer:
-        timings: dict[str, float] = {}
         t0 = time.perf_counter()
         retrieval = self.retrieve(question, top_k)
-        timings["retrieval"] = (time.perf_counter() - t0) * 1000
-
-        check = pre_generation_check(
-            question, retrieval, self.resolver, min_confidence=self.settings.min_confidence
+        return self.answer(
+            question, retrieval, retrieval_ms=(time.perf_counter() - t0) * 1000, t0=t0
         )
+
+    def answer(
+        self,
+        question: str,
+        retrieval: RetrievalResult,
+        *,
+        retrieval_ms: float = 0.0,
+        t0: float | None = None,
+    ) -> Answer:
+        """Guard, generate and verify, given an already computed retrieval."""
+        timings: dict[str, float] = {"retrieval": retrieval_ms}
+        t0 = t0 if t0 is not None else time.perf_counter()
+        check = self.scope_check(question, retrieval)
         warnings = list(check.warnings or [])
         if check.abstain:
             return Answer(
@@ -108,7 +118,7 @@ class FarmaRAG:
                 timings_ms=_round(timings),
             )
 
-        report = check_grounding(text, passages)
+        report = check_grounding(text, passages, aliases=retrieval.drug_aliases)
         if report.invalid:
             warnings.append(f"Citas inválidas eliminadas: {report.invalid}")
             for n in report.invalid:
@@ -147,6 +157,25 @@ class FarmaRAG:
             timings_ms=_round(timings),
         )
 
+    def release_retrieval_models(self) -> None:
+        """Free the embedding and reranking models (e.g. to leave RAM to a local LLM)."""
+        import gc
+
+        self.retriever.embedder = None
+        self.retriever.reranker = None
+        gc.collect()
+
+    def scope_check(self, question: str, retrieval: RetrievalResult):
+        s = self.settings
+        return pre_generation_check(
+            question,
+            retrieval,
+            self.resolver,
+            min_confidence=s.min_confidence,
+            min_rerank_confidence=s.min_rerank_confidence,
+            no_drug_min_confidence=s.no_drug_min_confidence,
+        )
+
     # ------------------------------------------------------------------ internals
     def _generate(
         self, question: str, retrieval: RetrievalResult, warnings: list[str]
@@ -154,7 +183,8 @@ class FarmaRAG:
         passages = retrieval.results
         if self.llm is not None:
             try:
-                raw = self.llm.generate(SYSTEM_PROMPT, build_user_prompt(question, passages))
+                prompt = build_user_prompt(question, passages, drug_notes(retrieval))
+                raw = self.llm.generate(SYSTEM_PROMPT, prompt)
                 return _clean_llm_output(raw), self.llm.name
             except LLMError as exc:
                 if not self.settings.llm_fallback_to_extractive:
@@ -166,10 +196,25 @@ class FarmaRAG:
         return extractive_answer(question, passages, ignore=ignore), "extractive"
 
 
+def drug_notes(retrieval: RetrievalResult) -> list[str]:
+    """Facts the LLM needs to connect the question with the passages."""
+    notes = [
+        f"«{alias}» se refiere a {drug} (nombre comercial o variante)."
+        for alias, drug in retrieval.drug_aliases.items()
+    ]
+    if len(retrieval.detected_drugs) >= 2:  # interactions are described by drug class
+        notes += [
+            f"{d} pertenece a: {', '.join(drug_classes(d))}."
+            for d in retrieval.detected_drugs
+            if drug_classes(d)
+        ]
+    return notes
+
+
 def _clean_llm_output(text: str) -> str:
     text = text.strip()
     # Small models sometimes wrap the refusal token in punctuation or prose.
-    if normalize(strip_citations(text)).strip(" .") == normalize(NO_ANSWER):
+    if normalize(strip_citations(text)).strip(" .").startswith(normalize(NO_ANSWER)):
         return NO_ANSWER
     return text
 

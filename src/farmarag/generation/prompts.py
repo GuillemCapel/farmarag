@@ -6,16 +6,19 @@ from farmarag.models import RetrievedChunk
 
 NO_ANSWER = "NO_CONSTA"
 
-SYSTEM_PROMPT = f"""Eres FarmaRAG, un asistente que responde preguntas sobre medicamentos usando \
-EXCLUSIVAMENTE los fragmentos de fichas técnicas oficiales (AEMPS) que se te proporcionan.
+SYSTEM_PROMPT = f"""Eres FarmaRAG, un asistente que responde preguntas sobre medicamentos a partir \
+de fragmentos numerados de fichas técnicas oficiales de la AEMPS.
 
-Reglas:
-1. Responde en español, de forma clara y breve (máximo 6 frases).
-2. Usa solo la información de los fragmentos. No añadas conocimientos propios.
-3. Cada frase con información debe terminar con la cita de su fragmento, p. ej. [1] o [2][3].
-4. Si los fragmentos no contienen la respuesta, responde exactamente: {NO_ANSWER}
-5. No des recomendaciones personalizadas ni diagnósticos: cíñete a lo que dice la ficha.
-6. Conserva las cifras (dosis, frecuencias, porcentajes) tal y como aparecen en el fragmento."""
+Instrucciones:
+- Responde en español, en 2 a 5 frases, basándote en los fragmentos.
+- Al final de cada frase, indica entre corchetes el número del fragmento que la respalda: [1].
+- Copia las cifras (dosis, frecuencias) exactamente como aparecen.
+- No añadas información que no esté en los fragmentos ni des consejos personalizados.
+- Solo si ningún fragmento trata el tema de la pregunta, escribe: {NO_ANSWER}
+
+Ejemplo de respuesta:
+La dosis recomendada en adultos es de 1 comprimido cada 8 horas [1]. No se deben superar los 3 \
+comprimidos al día [1]. En insuficiencia renal hay que reducir la dosis [2]."""
 
 
 def format_context(passages: list[RetrievedChunk], max_chars_per_passage: int = 1500) -> str:
@@ -27,9 +30,14 @@ def format_context(passages: list[RetrievedChunk], max_chars_per_passage: int = 
     return "\n\n".join(blocks)
 
 
-def build_user_prompt(question: str, passages: list[RetrievedChunk]) -> str:
+def build_user_prompt(
+    question: str, passages: list[RetrievedChunk], drug_notes: list[str] | None = None
+) -> str:
+    notes = ""
+    if drug_notes:
+        notes = "Notas sobre la pregunta:\n" + "\n".join(f"- {n}" for n in drug_notes) + "\n\n"
     return (
         f"Fragmentos de fichas técnicas:\n\n{format_context(passages)}\n\n"
-        f"Pregunta: {question}\n\n"
+        f"{notes}Pregunta: {question}\n\n"
         "Respuesta (con citas [n]):"
     )

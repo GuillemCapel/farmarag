@@ -103,3 +103,43 @@ def test_llm_failure_raises_when_fallback_disabled(index, embedder, settings):
     llm = _ScriptedLLM(LLMError("boom"))
     with pytest.raises(LLMError):
         _rag_with(llm, index, embedder, settings).ask("dosis máxima diaria de ficticiol")
+
+
+def test_scope_thresholds_depend_on_confidence_source(rag):
+    from farmarag.guardrails import pre_generation_check
+
+    res = rag.retrieve("dosis máxima diaria de ficticiol")
+    low = res.model_copy(update={"confidence": 0.01})
+    kwargs = {"min_confidence": 0.2, "min_rerank_confidence": 0.005}
+    reranked = low.model_copy(update={"confidence_source": "reranker"})
+    assert not pre_generation_check("q", reranked, rag.resolver, **kwargs).abstain
+    lexical = low.model_copy(update={"confidence_source": "lexical"})
+    assert pre_generation_check("q", lexical, rag.resolver, **kwargs).abstain
+    no_drug = reranked.model_copy(update={"detected_drugs": [], "confidence": 0.4})
+    assert pre_generation_check("q", no_drug, rag.resolver, **kwargs).reason == "out_of_scope"
+
+
+def test_prompt_notes_explain_brands_and_classes():
+    from farmarag.models import RetrievalResult
+    from farmarag.pipeline import drug_notes
+
+    r = RetrievalResult(
+        query="q",
+        results=[],
+        detected_drugs=["metamizol", "acenocumarol"],
+        drug_aliases={"nolotil": "metamizol", "sintrom": "acenocumarol"},
+    )
+    notes = drug_notes(r)
+    assert "«nolotil» se refiere a metamizol (nombre comercial o variante)." in notes
+    assert any(n.startswith("acenocumarol pertenece a: anticoagulantes orales") for n in notes)
+    assert drug_notes(RetrievalResult(query="q", results=[], detected_drugs=["x"])) == []
+
+
+def test_grounding_maps_brand_names_to_active_ingredient(rag):
+    passages = rag.retrieve("dosis máxima diaria de ficticiol").results
+    sentence = "La dosis máxima diaria de Testolin es de 1.500 mg [1]."
+    strict = check_grounding(sentence, passages, min_support=0.9)
+    aliased = check_grounding(
+        sentence, passages, min_support=0.9, aliases={"testolin": "ficticiol"}
+    )
+    assert strict.score == 0.0 and aliased.score == 1.0

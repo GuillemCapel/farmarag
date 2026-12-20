@@ -10,12 +10,11 @@ from pathlib import Path
 from farmarag.config import Settings
 from farmarag.eval.dataset import EvalQuestion, load_questions
 from farmarag.eval.metrics import hit_at_k, mean, ndcg_at_k, percentile, reciprocal_rank
-from farmarag.guardrails import pre_generation_check
 from farmarag.pipeline import FarmaRAG
 from farmarag.retrieval.retriever import RetrievalConfig, Retriever
 from farmarag.text import normalize
 
-_OFF = {"drug_filter": False, "section_prior": False, "lay_expansion": False, "rerank": False}
+_OFF = {"drug_filter": False, "section_prior": False, "query_expansion": False, "rerank": False}
 ABLATIONS: list[tuple[str, RetrievalConfig]] = [
     ("BM25", RetrievalConfig("bm25", **_OFF)),
     ("Dense", RetrievalConfig("dense", **_OFF)),
@@ -26,15 +25,16 @@ ABLATIONS: list[tuple[str, RetrievalConfig]] = [
         RetrievalConfig("hybrid", **{**_OFF, "drug_filter": True, "section_prior": True}),
     ),
     (
-        "+ lay→clinical expansion",
+        "+ query expansion",
         RetrievalConfig(
-            "hybrid", **{**_OFF, "drug_filter": True, "section_prior": True, "lay_expansion": True}
+            "hybrid",
+            **{**_OFF, "drug_filter": True, "section_prior": True, "query_expansion": True},
         ),
     ),
     (
         "+ cross-encoder rerank",
         RetrievalConfig(
-            "hybrid", drug_filter=True, section_prior=True, lay_expansion=True, rerank=True
+            "hybrid", drug_filter=True, section_prior=True, query_expansion=True, rerank=True
         ),
     ),
 ]
@@ -94,9 +94,7 @@ def evaluate_abstention(rag: FarmaRAG, questions: list[EvalQuestion]) -> dict:
         if q.type == "not_in_label":
             continue  # only detectable after reading the passages (LLM stage)
         res = rag.retrieve(q.question)
-        check = pre_generation_check(
-            q.question, res, rag.resolver, min_confidence=rag.settings.min_confidence
-        )
+        check = rag.scope_check(q.question, res)
         rows.append(
             {"id": q.id, "type": q.type, "abstained": check.abstain, "reason": check.reason}
         )
@@ -114,11 +112,18 @@ def evaluate_abstention(rag: FarmaRAG, questions: list[EvalQuestion]) -> dict:
 
 
 def evaluate_generation(rag: FarmaRAG, questions: list[EvalQuestion]) -> dict:
-    rows = []
+    # Two phases so that retrieval models and a local LLM never need RAM at the same time.
+    retrievals = []
     for q in questions:
         start = time.perf_counter()
-        ans = rag.ask(q.question)
-        latency = (time.perf_counter() - start) * 1000
+        retrievals.append((rag.retrieve(q.question), (time.perf_counter() - start) * 1000))
+    rag.release_retrieval_models()
+
+    rows = []
+    for q, (retrieval, retrieval_ms) in zip(questions, retrievals, strict=True):
+        start = time.perf_counter()
+        ans = rag.answer(q.question, retrieval, retrieval_ms=retrieval_ms)
+        latency = retrieval_ms + (time.perf_counter() - start) * 1000
         cited_chunks = [c.chunk_id for c in ans.citations]
         by_id = {c.id: c for c in rag.index.chunks}
         precise = [q.is_relevant(by_id[cid]) for cid in cited_chunks if cid in by_id]
